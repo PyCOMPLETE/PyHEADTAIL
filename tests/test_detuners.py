@@ -4,6 +4,8 @@
 '''
 
 import unittest
+from math import factorial
+
 import numpy as np
 from scipy.constants import c, e, m_p
 
@@ -44,6 +46,23 @@ class TestDetuner(unittest.TestCase):
         chromaticity_p = pure_py.Chromaticity(self.Qp_x, self.Qp_y)
         chromaticity_p.generate_segment_detuner(self.dmu_x, self.dmu_y)
         (dqx_pure, dqy_pure) = chromaticity_p[0].detune(bunch_p)
+
+    def test_high_order_chromaticity(self):
+        '''Tests the detuning for all chromaticity orders against the
+        Taylor expansion, for repeated calls of the same detuner
+        '''
+        bunch = self.create_bunch()
+        bunch.dp = np.linspace(-1e-2, 1e-2, self.macroparticlenumber)
+        Qp = [10., 200., 3e4, 4e6, 5e8]
+        for order in range(1, len(Qp) + 1):
+            chromaticity = pure_py.Chromaticity(Qp[:order], Qp[:order])
+            chromaticity.generate_segment_detuner(self.dmu_x, self.dmu_y)
+            expected = sum(q * bunch.dp**(n + 1) / factorial(n + 1)
+                           for n, q in enumerate(Qp[:order]))
+            for _ in range(3):
+                dQ_x, dQ_y = chromaticity[0].detune(bunch)
+                np.testing.assert_allclose(dQ_x, expected * self.dmu_x)
+                np.testing.assert_allclose(dQ_y, expected * self.dmu_y)
 
     def test_amplitudedetuning(self):
         '''Tests whether the pure python and cython version

@@ -92,8 +92,8 @@ class ChromaticitySegment(SegmentDetuner):
             def calc_detuning(dp):
                 return (coeffs[0] + (coeffs[1] + coeffs[2] * dp) * dp) * dp
         elif order > 3:
+            coeffs.insert(0, 0)
             def calc_detuning(dp):
-                coeffs.insert(0,0)
                 return polyval(dp, coeffs)
         return calc_detuning
 
