@@ -662,7 +662,7 @@ class ParallelPlatesResistiveWall(ParallelHorizontalPlatesResistiveWall):
     pass
 
 
-class ParallelVerticalPlatesResistiveWall(Resonator):
+class ParallelVerticalPlatesResistiveWall(ResistiveWall):
     '''Resistive wall impedance for vertical parallel plates.'''
     def __init__(self, pipe_radius, resistive_wall_length, conductivity,
                  dt_min, n_turns_wake=1, *args, **kwargs):
